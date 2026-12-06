@@ -55,3 +55,10 @@ def test_replace(microwave):
     microwave.button_list["[*9]"]()
     microwave.button_list["[1->9]"]()
     assert microwave.display_value == "89"
+
+
+def test_clear(microwave):
+    microwave.button_list["[9]"]()
+    microwave.button_list["[*9]"]()
+    microwave.clear()
+    assert microwave.display_value == "0"

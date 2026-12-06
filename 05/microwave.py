@@ -48,6 +48,8 @@ class Fancy_Microwave:
     def divide(self, num):
         if isinstance(num, str):
             num = int(num)
+        if self.display_value == "0":
+            return self.display_value
         self.display_value = str(math.floor(int(self.display_value) / num))
         return self.display_value
 
@@ -66,3 +68,6 @@ class Fancy_Microwave:
         self.display_value = self.display_value[:-1]
         if len(self.display_value) == 0:
             self.display_value = "0"
+
+    def clear(self):
+        self.display_value = "0"
