@@ -62,3 +62,14 @@ def test_clear(microwave):
     microwave.button_list["[*9]"]()
     microwave.clear()
     assert microwave.display_value == "0"
+
+
+def test_cannot_exceed_4_digits(microwave):
+    microwave.button_list["[9]"]()
+    microwave.button_list["[*9]"]()
+    microwave.button_list["[*9]"]()
+    microwave.button_list["[*9]"]()
+    assert microwave.display_value == "6561"
+    result = microwave.button_list["[*9]"]()
+    assert result == "BLOCKED"
+    assert microwave.display_value == "6561"

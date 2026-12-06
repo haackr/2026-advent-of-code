@@ -30,44 +30,51 @@ class Fancy_Microwave:
                 button_list[button] = lambda x=a, y=b: self.replace(x, y)
         return button_list
 
+    def set_display_value(self, num):
+        if isinstance(num, int):
+            num = str(num)
+        if len(num) > 4:
+            return "BLOCKED"
+        self.display_value = num
+        if self.display_value == "":
+            self.display_value = "0"
+        return self.display_value
+
     def num_press(self, num):
         if isinstance(num, int):
             num = str(num)
         if self.display_value == "0":
-            self.display_value = num
+            return self.set_display_value(num)
         else:
-            self.display_value += num
-        return self.display_value
+            return self.set_display_value(self.display_value + num)
 
     def multiply(self, num):
         if isinstance(num, str):
             num = int(num)
-        self.display_value = str(int(self.display_value) * num)
-        return self.display_value
+        return self.set_display_value(str(int(self.display_value) * num))
 
     def divide(self, num):
         if isinstance(num, str):
             num = int(num)
         if self.display_value == "0":
             return self.display_value
-        self.display_value = str(math.floor(int(self.display_value) / num))
-        return self.display_value
+        return self.set_display_value(str(math.floor(int(self.display_value) / num)))
 
     def replace(self, a, b):
         if isinstance(a, int):
             a = str(a)
         if isinstance(b, int):
             b = str(b)
-        self.display_value = self.display_value.replace(a, b)
-        return self.display_value
+        return self.set_display_value(self.display_value.replace(a, b))
 
     def oct(self):
-        self.display_value = oct(int(self.display_value)).replace("0o", "")
+        return self.set_display_value(oct(int(self.display_value)).replace("0o", ""))
 
     def backspace(self):
-        self.display_value = self.display_value[:-1]
+        return self.set_display_value(self.display_value[:-1])
         if len(self.display_value) == 0:
             self.display_value = "0"
+        return self.display_value
 
     def clear(self):
         self.display_value = "0"
