@@ -1,5 +1,8 @@
+import enum
 import re
 from collections import deque
+
+import numpy as np
 
 example_instructions = """A is at 10606,13707
 B is +17,-161 from A
@@ -89,6 +92,48 @@ def find_unknown_points(instructions, map):
     return map
 
 
+def solve_map_linalg(instructions):
+    points = set()
+    parsed_instructions = []
+
+    for instruction in instructions:
+        if inst := re.fullmatch(r"([A-Z]+) is at (\d+),(\d+)", instruction):
+            key = inst.group(1)
+            x, y = int(inst.group(2)), int(inst.group(3))
+            parsed_instructions.append(({key: 1}, x, y))
+            points.add(key)
+        elif inst := re.fullmatch(
+            r"([A-Z]+) is ([+-]\d+),([+-]\d+) from ([A-Z]+)", instruction
+        ):
+            a, b = inst.group(1), inst.group(4)
+            dx, dy = int(inst.group(2)), int(inst.group(3))
+            parsed_instructions.append(({a: 1, b: -1}, dx, dy))
+            points.update([a, b])
+        elif inst := re.fullmatch(
+            r"([A-Z]+) is between ([A-Z]+) and ([A-Z]+)", instruction
+        ):
+            mid, a, b = inst.group(1), inst.group(2), inst.group(3)
+            parsed_instructions.append(({mid: 2, a: -1, b: -1}, 0, 0))
+            points.update([mid, a, b])
+
+    cols = sorted(points)
+    idx = {name: i for i, name in enumerate(cols)}
+
+    A = np.zeros((len(parsed_instructions), len(cols)), dtype=float)
+    B = np.zeros((len(parsed_instructions), 2), dtype=float)
+
+    for i, (coeffs, x, y) in enumerate(parsed_instructions):
+        for name, val in coeffs.items():
+            A[i, idx[name]] = val
+            B[i] = [x, y]
+
+    coords, _, _, _ = np.linalg.lstsq(A, B, rcond=None)
+
+    return {
+        name: (round(coords[i, 0]), round(coords[i, 1])) for i, name in enumerate(cols)
+    }
+
+
 def main():
     examples = example_instructions.strip().splitlines()
     example_map = build_map(examples)
@@ -97,6 +142,9 @@ def main():
         instructions = input_file.read().splitlines()
     solution_map = build_map(instructions)
     print(f"Part 1 Solution: {solution_map["SHOVEL"]}")
+    new_solution_map = solve_map_linalg(instructions)
+    print(f"Part 1 Check: {new_solution_map["SHOVEL"]}")
+    print(f"Part 2 Solution: {new_solution_map["X"]}")
 
 
 if __name__ == "__main__":
