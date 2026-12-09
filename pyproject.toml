@@ -1,0 +1,23 @@
+[project]
+name = "2026-advent-of-code"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ryan Haack", email = "ryan@haackr.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "numpy>=2.5.5",
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+2026-advent-of-code = "_2026_advent_of_code:main"
+
+[tool.uv.build-backend]
+module-name = "_2026_advent_of_code"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
